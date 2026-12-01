@@ -70,6 +70,7 @@ export interface WaiverWorkspaceProps {
   players: Record<string, LeaguePlayer>;
   samples: Record<string, QualifiedSample>;
   stop?: WorkspaceStop;
+  missingDataLabel?: string;
   forecast?: Omit<MatchupForecastProps, "targets" | "hasMoves" | "readOnly">;
   baseline?: PlanForecast | null;
   projected?: PlanForecast | null;
@@ -313,7 +314,9 @@ export function WaiverWorkspace(props: WaiverWorkspaceProps) {
               ? "Best found so far · searching more moves"
               : props.stop === "finished_scoped" && !props.moves.length
                 ? "Search finished · no qualifying moves found under this search policy"
-                : STOP_LABELS[props.stop]}
+                : props.stop === "required_data_missing" && props.missingDataLabel
+                  ? props.missingDataLabel
+                  : STOP_LABELS[props.stop]}
           </p>
         )}
       </section>

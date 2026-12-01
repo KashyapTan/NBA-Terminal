@@ -49,6 +49,11 @@ def coverage(schedules: dict, year: int, dates=()) -> dict:
         # Refuse a zero-game assertion within any long late-Nov/Dec schedule hole.
         if dates and any(n < 82 for n in counts.values()):
             for team, games in schedules.items():
+                # An unassigned game on another team cannot make this team's
+                # complete 82-game inventory unknown. Other structural checks
+                # above still apply, including reciprocal observations.
+                if counts[team] >= 82:
+                    continue
                 days = sorted({date.fromisoformat(g["date"]) for g in games})
                 for first, last in zip(days, days[1:]):
                     if first.month in (11, 12) and (last - first).days > 5:
