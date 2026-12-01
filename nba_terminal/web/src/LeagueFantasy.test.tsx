@@ -336,8 +336,7 @@ it("names the observed Cup schedule blocker inline and retries without claiming 
     },
   });
   render(<WaiverWire snapshot={snapshot} onPlan={onPlan} onRefresh={refresh} />);
-  const message =
-    "NBA Cup schedule incomplete · some roster games are unassigned. Refresh after schedule updates.";
+  const message = "NBA Cup schedule coverage is unverified · refresh or see Full analysis & data.";
   await waitFor(() => expect(screen.getAllByText(message)).toHaveLength(2));
   expect(screen.getByText("Full analysis & data").parentElement).not.toHaveAttribute("open");
   expect(

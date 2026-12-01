@@ -612,7 +612,7 @@ function WaiverStrategy({
   const missingDataLabel =
     stop === "required_data_missing" && scheduleProblem?.complete === false
       ? scheduleProblem.reason?.includes("NBA Cup")
-        ? "NBA Cup schedule incomplete · some roster games are unassigned. Refresh after schedule updates."
+        ? "NBA Cup schedule coverage is unverified · refresh or see Full analysis & data."
         : "Roster schedules are unverified · see Full analysis & data, then refresh."
       : "Plan needs updated data";
   function controls(rows: typeof relevant) {

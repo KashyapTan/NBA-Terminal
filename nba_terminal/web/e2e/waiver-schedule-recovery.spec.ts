@@ -51,8 +51,7 @@ test("Cup blocker stays explicit across retry on desktop and mobile", async ({ p
   });
   await page.goto("/fantasy?fantasyTab=waiver");
   const workspace = page.getByRole("region", { name: "Waiver workspace" });
-  const message =
-    "NBA Cup schedule incomplete · some roster games are unassigned. Refresh after schedule updates.";
+  const message = "NBA Cup schedule coverage is unverified · refresh or see Full analysis & data.";
   await expect(workspace.getByText(message, { exact: true })).toHaveCount(2);
   await expect(workspace.locator(".ww-analysis")).not.toHaveAttribute("open");
   await expect(workspace.getByText("Adds unverified", { exact: false })).toBeVisible();

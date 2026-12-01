@@ -1,0 +1,21 @@
+$ playwright test "e2e/waiver-schedule-recovery.spec.ts" "e2e/waiver-workspace.spec.ts" "e2e/waiver-plan-diagnosis.spec.ts"
+[WebServer] (node:16200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 4 workers
+
+(node:16236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16235) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16237) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16231) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › e2e/waiver-workspace.spec.ts:4:1 › compact workspace has closed analysis, true net and dismissible keyboard help (576ms)
+  ✓  3 [chromium] › e2e/waiver-plan-diagnosis.spec.ts:8:1 › empty ordered plan names its budget blocker inline on desktop and mobile (653ms)
+  ✓  4 [chromium] › e2e/waiver-schedule-recovery.spec.ts:8:1 › Cup blocker stays explicit across retry on desktop and mobile (669ms)
+  ✓  2 [chromium] › e2e/waiver-workspace.spec.ts:45:1 › mobile saved result retains compact cards and touch help (816ms)
+[WebServer] error: "vite" exited with code 143
+
+  4 passed (1.4s)
