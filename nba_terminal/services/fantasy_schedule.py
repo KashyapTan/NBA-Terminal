@@ -9,6 +9,33 @@ from __future__ import annotations
 from datetime import date, timedelta
 
 
+def cup_assignment_boundary(schedules: dict, year: int) -> date | None:
+    """Recognize the observed 2026 knockout inventory, never guess from a gap.
+
+    NBA's Nov 28 dated bracket assigns these quarterfinals on Dec 4/5. Its
+    rules put the quarterfinal losers' next game on Dec 7, 9 or 10 and the
+    semifinals on Dec 8/9. Thus the one unresolved assignment cannot affect
+    Nov 30-Dec 6. This season-specific proof expires at Dec 7; other seasons,
+    missing quarterfinals, or a cropped inventory retain conservative checks.
+    Sources: https://www.nba.com/news/emirates-nba-cup-key-dates-schedule
+    and https://www.nba.com/news/nba-cup-101 (verified Dec 1, 2026 UTC).
+    """
+    if year != 2027 or set(schedules) != set(range(1, 31)):
+        return None
+    quarterfinals = ((1, 20, "2026-12-04"), (6, 24, "2026-12-04"), (8, 2, "2026-12-05"), (22, 29, "2026-12-05"))
+    participants = {team for home, away, _ in quarterfinals for team in (home, away)}
+    if any(
+        len({str(g.get("game_id")) for g in games}) != (81 if team in participants else 82)
+        for team, games in schedules.items()
+    ):
+        return None
+    for home, away, day in quarterfinals:
+        for team, opponent in ((home, away), (away, home)):
+            if not any(g.get("date") == day and g.get("opponent_pro_team_id") == opponent for g in schedules[team]):
+                return None
+    return date(2026, 12, 7)
+
+
 def coverage(schedules: dict, year: int, dates=()) -> dict:
     reasons = []
     teams = set(range(1, 31))
@@ -25,6 +52,7 @@ def coverage(schedules: dict, year: int, dates=()) -> dict:
             invalid.update(incomplete_cup)
     observations = {}
     anchors = set()
+    boundary = None
     try:
         for team, games in schedules.items():
             for g in games:
@@ -47,8 +75,18 @@ def coverage(schedules: dict, year: int, dates=()) -> dict:
             invalid.update(schedules)
         # 80 assigned games are legitimate outside the as-yet-undecided Cup gap.
         # Refuse a zero-game assertion within any long late-Nov/Dec schedule hole.
-        if dates and any(n < 82 for n in counts.values()):
+        boundary = cup_assignment_boundary(schedules, year)
+        horizon_verified = boundary and dates and all(date.fromisoformat(d) < boundary for d in dates)
+        if boundary and dates and not horizon_verified:
+            reasons.append("NBA Cup assignment coverage is unverified on or after " + boundary.isoformat())
+            invalid.update(team for team, n in counts.items() if n < 82)
+        if dates and not horizon_verified and any(n < 82 for n in counts.values()):
             for team, games in schedules.items():
+                # An unassigned game on another team cannot make this team's
+                # complete 82-game inventory unknown. Other structural checks
+                # above still apply, including reciprocal observations.
+                if counts[team] >= 82:
+                    continue
                 days = sorted({date.fromisoformat(g["date"]) for g in games})
                 for first, last in zip(days, days[1:]):
                     if first.month in (11, 12) and (last - first).days > 5:
@@ -61,7 +99,9 @@ def coverage(schedules: dict, year: int, dates=()) -> dict:
     reasons = list(dict.fromkeys(reasons))
     return {
         "complete": not reasons,
-        "reason": "; ".join(reasons) or "Verified full-season reciprocal game inventory",
+        "reason": "; ".join(reasons) or "Verified reciprocal season inventory for requested horizon",
         "team_game_counts": counts,
         "verified_team_ids": sorted(set(schedules) - invalid),
+        "assignment_boundary": boundary.isoformat() if boundary else None,
+        "assignment_basis": "NBA 2026 dated quarterfinal bracket and earliest next-round date" if boundary else None,
     }

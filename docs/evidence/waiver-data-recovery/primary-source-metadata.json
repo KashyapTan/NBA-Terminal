@@ -1,0 +1,34 @@
+[
+  {
+    "source": "https://stats.nba.com/stats/scheduleleaguev2?LeagueID=00&Season=2026-27",
+    "fetched_at": "2026-12-01T03:59:57.266856+00:00",
+    "success": true,
+    "keys": [
+      "meta",
+      "leagueSchedule"
+    ]
+  },
+  {
+    "source": "https://www.nba.com/news/emirates-nba-cup-key-dates-schedule",
+    "fetched_at": "2026-12-01T03:59:57.354818+00:00",
+    "status": 403,
+    "bytes": 429
+  },
+  {
+    "source": "https://www.nba.com/schedule?date=2026-12-06",
+    "fetched_at": "2026-12-01T03:59:57.431058+00:00",
+    "status": 403,
+    "bytes": 378
+  },
+  {
+    "source": "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json",
+    "fetched_at": "2026-12-01T03:59:31.237115+00:00",
+    "status": 403,
+    "bytes": 425
+  },
+  {
+    "nba_raw_sha256": "c9731b6b07f1aedfce04d6871f37eb6c3502c573c79f0f0200f735afb9c6efdc",
+    "nba_gzip_sha256": "2231455f05083894464a5d1ddc879db1b258ef309f1eb87d61aaf012eec65d3c",
+    "raw_original_path": "/Users/kash/.local/share/multplx/.multplx-homes-2bf4cbefadc55a81/NBA_WAIVER_DATA_RECOVERY/data/evidence/nba-schedule-stats.response"
+  }
+]

@@ -608,6 +608,13 @@ function WaiverStrategy({
     !snapshot.league.supported ||
     plan?.status === "unavailable" ||
     plan?.evaluation_state === "required_inputs_unknown";
+  const scheduleProblem = plan?.projection_metadata?.schedule_coverage;
+  const missingDataLabel =
+    stop === "required_data_missing" && scheduleProblem?.complete === false
+      ? scheduleProblem.reason?.includes("NBA Cup")
+        ? "NBA Cup schedule coverage is unverified · refresh or see Full analysis & data."
+        : "Roster schedules are unverified · see Full analysis & data, then refresh."
+      : "Plan needs updated data";
   function controls(rows: typeof relevant) {
     return rows.map((player) => {
       const out =
@@ -693,7 +700,7 @@ function WaiverStrategy({
                   ? "Reconnect ESPN to build a plan"
                   : lifecycle.state === "stale"
                     ? "Showing saved plan · refresh needed"
-                    : "Plan needs updated data",
+                    : missingDataLabel,
               actionLabel: lifecycle.state === "reconnect-needed" ? "Reconnect" : "Retry",
               onAction: () => {
                 onRefresh?.();
@@ -718,6 +725,7 @@ function WaiverStrategy({
         dropRemainingGames: move.schedule_explanations?.drop.remaining_games ?? null,
       }))}
       stop={stop}
+      missingDataLabel={missingDataLabel}
       rosterControls={
         <details className="ww-control">
           <summary>Roster settings</summary>

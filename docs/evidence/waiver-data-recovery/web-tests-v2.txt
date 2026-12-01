@@ -1,0 +1,63 @@
+$ vitest run --coverage
+
+ RUN  v5.0.3 /Users/kash/Documents/.multplx-worktrees-ff5b3c227fe18eb4/644b9d6dc675b1a725429ac1120b3e59e4a60d55650e0365b329a99033fd7339/nba_terminal/web
+      Coverage enabled with v8
+
+
+ Test Files  25 passed (25)
+      Tests  155 passed (155)
+   Start at  00:30:19
+   Duration  3.31s (environment 47%, tests 27%, setup 14%, transform 7%, import 4%, worker 2%)
+
+Environment  jsdom was created 25 times · 16.79s total, 47% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   92.67 |    79.86 |   90.08 |   94.11 |
+ ActualSources.tsx |   89.28 |    75.94 |   81.25 |   88.46 | 153-155,222
+ ...yticsTools.tsx |   96.35 |    87.74 |   92.98 |   96.87 | 331,467,600,703
+ App.tsx           |   92.67 |    78.02 |   86.95 |   95.23 | ...16,805-814,876
+ DailyLineup.tsx   |     100 |    89.55 |     100 |     100 | 25-28,164,171-172
+ ...serConnect.tsx |   90.32 |    71.87 |   91.66 |   94.64 | 71-72,84
+ FantasyPage.tsx   |   88.93 |    75.55 |   88.29 |   90.76 | ...,769,1022,1182
+ ...enterShell.tsx |   93.47 |    93.87 |    90.9 |   93.18 | 191-193
+ InfoTooltip.tsx   |   91.66 |       50 |   83.33 |   91.66 | 13
+ LeagueFantasy.tsx |   79.14 |    66.38 |   81.53 |   82.97 | ...75,963,977,987
+ ...upForecast.tsx |     100 |    96.66 |     100 |     100 | 42-43,84
+ ...erAnalysis.tsx |   98.63 |    78.36 |   98.18 |   99.21 | 602
+ PlayerBrowser.tsx |   94.02 |    77.14 |    87.5 |   94.82 | 74,257-265
+ ...ileDetails.tsx |   92.59 |    82.16 |   86.76 |   94.16 | ...38,452,470,596
+ ShotChart.tsx     |     100 |     82.1 |     100 |     100 | ...50-257,338-344
+ ...Arithmetic.tsx |   79.48 |    66.66 |   71.42 |   81.08 | 46-53,220-257
+ WaiverStatus.tsx  |    92.3 |    62.85 |   83.33 |    92.3 | 158
+ ...rWorkspace.tsx |   95.65 |     79.6 |   91.66 |   95.55 | 245,435
+ api.ts            |     100 |    83.33 |     100 |     100 | 16
+ ...y-lifecycle.ts |   91.73 |    92.53 |   83.33 |   95.19 | 93-95,160-161
+ fantasy-model.ts  |     100 |    94.73 |     100 |     100 | 215-216,243-245
+ game-groups.ts    |     100 |    83.33 |     100 |     100 | 17
+ ...fantasy-api.ts |   91.17 |    87.87 |   82.35 |   91.17 | 59,105,107
+ ...declaration.ts |     100 |    96.15 |     100 |     100 | 51,97
+ ...gue-session.ts |   91.81 |    87.62 |   93.54 |   93.24 | ...68,208-211,242
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 92.67% ( 1859/2006 )
+Branches     : 79.86% ( 2181/2731 )
+Functions    : 90.08% ( 654/726 )
+Lines        : 94.11% ( 1662/1766 )
+================================================================================
+$ tsc --noEmit && vite build
+vite v8.3.3 building client environment for production...
+transforming...
+✓ 56 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.44 kB │ gzip:   0.28 kB
+dist/assets/index-BK5ZAESv.css   83.61 kB │ gzip:  17.91 kB
+dist/assets/index-BB9Lb0yy.js   453.97 kB │ gzip: 135.75 kB
+
+✓ built in 91ms

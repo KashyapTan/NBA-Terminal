@@ -17,7 +17,7 @@ import requests
 from nba_api.stats.endpoints import commonallplayers, leaguedashplayerstats, leaguedashteamstats, scheduleleaguev2
 from nba_api.stats.static import players, teams
 
-from nba_terminal.services.fantasy_schedule import coverage
+from nba_terminal.services.fantasy_schedule import coverage, cup_assignment_boundary
 
 NY = ZoneInfo("America/New_York")
 SCHEDULE_URL = "https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json"
@@ -308,6 +308,7 @@ def schedule_games(data: dict | None, year: int, now: datetime) -> dict[int, lis
     if league.get("seasonYear") != season_name(year):
         return {}
     parsed, unknown_teams, seen = [], set(), {}
+    cup_placeholders = []
     dates = league.get("gameDates")
     if not isinstance(dates, list):
         return {}
@@ -319,6 +320,28 @@ def schedule_games(data: dict | None, year: int, now: datetime) -> dict[int, lis
                 return {}
             # Regular-season NBA/Cup games only; cup final, exhibitions and playoffs excluded.
             if not str(game.get("gameId", "")).startswith("002"):
+                continue
+            # The primary full-season feed includes unassigned semifinal slots.
+            # Admit only this documented season/stage/dated shape, and only if
+            # the complete assigned inventory below independently matches its
+            # bracket. Arbitrary unknown teams or malformed rows still fail.
+            if (
+                year == 2027
+                and game.get("gameLabel") == "Emirates NBA Cup"
+                and game.get("gameSubLabel") == "Semifinal"
+                and game.get("gameSubtype") == "in-season-knockout"
+                and game.get("gameStatus") == 1
+                and game.get("gameStatusText") == "TBD"
+                and isinstance(game.get("homeTeam"), dict)
+                and isinstance(game.get("awayTeam"), dict)
+                and game.get("homeTeam", {}).get("teamId") == 0
+                and game.get("awayTeam", {}).get("teamId") == 0
+                and game.get("gameDateEst") in ("2026-12-08T00:00:00Z", "2026-12-09T00:00:00Z")
+                and str(game.get("gameDateTimeUTC", ""))[:10] == game["gameDateEst"][:10]
+                and game.get("seriesText") == "Date subject to change"
+                and game.get("postponedStatus") == "N"
+            ):
+                cup_placeholders.append(game["gameId"])
                 continue
             # ScheduleLeagueV2 uses A for active, including completed games; it is
             # not a postponed flag. Inactive/original postponed rows must not add starts.
@@ -373,9 +396,16 @@ def schedule_games(data: dict | None, year: int, now: datetime) -> dict[int, lis
                     "source": "nba_schedule",
                 }
             )
-    return {
+    result = {
         team: sorted(games, key=lambda g: g["start_at"]) for team, games in result.items() if team not in unknown_teams
     }
+    if cup_placeholders and (
+        len(set(cup_placeholders)) != 2
+        or set(cup_placeholders).intersection(seen)
+        or cup_assignment_boundary(result, year) is None
+    ):
+        return {}
+    return result
 
 
 def name_key(name: str | None) -> str:

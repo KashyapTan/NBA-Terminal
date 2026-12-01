@@ -317,3 +317,50 @@ it("status polling does not cancel a slow snapshot and definitive disconnection 
   expect(result.current.snapshot).toBeNull();
   expect(result.current.lifecycle.state).toBe("reconnect-needed");
 });
+
+it("names the observed Cup schedule blocker inline and retries without claiming a plan", async () => {
+  const snapshot = testSnapshot();
+  const refresh = vi.fn();
+  const onPlan = vi.fn().mockResolvedValue({
+    ...readyPlan,
+    status: "incomplete",
+    evaluation_state: "required_inputs_unknown",
+    actions: [],
+    baseline: null,
+    projected: null,
+    projection_metadata: {
+      schedule_coverage: {
+        complete: false,
+        reason: "NBA Cup dates/opponents are not yet fully assigned",
+      },
+    },
+  });
+  render(<WaiverWire snapshot={snapshot} onPlan={onPlan} onRefresh={refresh} />);
+  const message = "NBA Cup schedule coverage is unverified · refresh or see Full analysis & data.";
+  await waitFor(() => expect(screen.getAllByText(message)).toHaveLength(2));
+  expect(screen.getByText("Full analysis & data").parentElement).not.toHaveAttribute("open");
+  expect(
+    within(screen.getByRole("region", { name: "Ordered pickup plan" })).queryAllByRole("listitem"),
+  ).toHaveLength(0);
+  expect(screen.queryByText(/30.0%/)).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(refresh).toHaveBeenCalledOnce();
+  await waitFor(() => expect(onPlan).toHaveBeenCalledTimes(2));
+  expect(screen.getAllByText(message)).toHaveLength(2);
+});
+
+it("does not label other missing inputs as a Cup schedule problem", async () => {
+  const onPlan = vi.fn().mockResolvedValue({
+    ...readyPlan,
+    status: "incomplete",
+    evaluation_state: "required_inputs_unknown",
+    actions: [],
+    projection_metadata: {
+      schedule_coverage: { complete: true, reason: "Selected roster schedules verified" },
+      rates: { complete: false, reason: "Player rates unavailable" },
+    },
+  });
+  render(<WaiverWire snapshot={testSnapshot()} onPlan={onPlan} />);
+  await waitFor(() => expect(screen.getAllByText("Plan needs updated data")).toHaveLength(2));
+  expect(screen.queryByText(/NBA Cup schedule incomplete/)).not.toBeInTheDocument();
+});
