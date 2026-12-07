@@ -68,8 +68,8 @@ export function DailyLineup({
         <InfoTooltip label="About daily lineup">
           Uses the same focus-aware decisions as the forecast, including weighted shooting and
           turnover harm. ESPN position slots and started games restrict selection. Greedy matching
-          can miss a better combination. Fewer starters may reflect intentional benching to avoid
-          focus-category harm. Set your lineup manually in ESPN.
+          can miss a better combination. Both teams fill legal playing slots; focus categories rank
+          your players when slots are crowded. Set your lineup manually in ESPN.
         </InfoTooltip>
         {readOnly && <small>Saved · read only</small>}
       </div>
@@ -180,7 +180,7 @@ export function DailyLineup({
           </div>
           <p className="ww-muted ww-daily-note">
             {starters.length < day.capacity
-              ? "Open slots can reflect schedules, positions, availability or intentional focus benching. "
+              ? "Open slots can reflect schedules, positions or availability. "
               : ""}
             Started players stay locked; their stats are already banked. No lineup changes are sent
             to ESPN.

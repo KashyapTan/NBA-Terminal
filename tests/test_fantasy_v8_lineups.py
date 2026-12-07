@@ -190,14 +190,16 @@ def test_current_roster_vs_ordered_transaction_dates_and_all_nine_net():
             )
 
 
-def test_negative_focus_benching_is_explicit():
+def test_negative_focus_value_does_not_discard_an_open_legal_start():
     data = fixture()
     data.update(selected_categories=SHOTS, available_adds=0)
     data["players"] = [player("harm", "user", current_rates=rates(to=20, fga=10, fta=10))]
     result = plan_waivers(data)
     day = result["baseline"]["daily_lineups"][0]
-    assert not result["baseline"]["starts"]
-    assert day["players"][0]["reason"] == "intentional_focus_bench"
+    assert len(result["baseline"]["starts"]) == 1
+    assert day["players"][0]["state"] == "start"
+    assert day["players"][0]["reason"] == "focus_selected"
+    assert result["baseline"]["remaining_primitives"]["user"]["to"] == 20
     assert day["available_slots"] == 1
 
 
