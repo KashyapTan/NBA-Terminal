@@ -1,10 +1,45 @@
 import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { resolveConfig } from "vite";
+import { ensureDevPortsAvailable, getViteAddress } from "../src/dev-ports.ts";
 import { getDevServices } from "../src/dev-services.ts";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const webRoot = fileURLToPath(new URL("../", import.meta.url));
 const viteArgs = process.argv.slice(2);
+
+async function confirmTermination() {
+  if (!process.stdin.isTTY) {
+    throw new Error("Run bun run dev in an interactive terminal to approve stopping these processes.");
+  }
+  while (true) {
+    const input = createInterface({ input: process.stdin, output: process.stdout });
+    const answer = await new Promise((resolve) => {
+      input.once("close", () => resolve(""));
+      input.once("SIGINT", () => input.close());
+      input.question("Terminate these blocking processes and start NBA Terminal? [y/N] ", resolve);
+    });
+    input.close();
+    if (/^(y|yes)$/i.test(answer.trim())) return true;
+    if (/^(n|no)?$/i.test(answer.trim())) return false;
+    console.log("Please enter y or n.");
+  }
+}
+
+try {
+  const config = await resolveConfig({ root: webRoot }, "serve");
+  await ensureDevPortsAvailable(
+    [
+      { name: "FastAPI", host: "127.0.0.1", port: 8000 },
+      { name: "Vite", ...getViteAddress(viteArgs, config.server.port) },
+    ],
+    { confirm: confirmTermination },
+  );
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
 const services = getDevServices({
   repoRoot,
