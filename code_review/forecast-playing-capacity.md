@@ -25,3 +25,4 @@ The supplied clipboard screenshot establishes the reported display, not private 
 - Frontend: 168 tests, lint, format, typecheck and production build passed.
 - Real HTTP browser integration: four tests passed across Vite proxy and production build, including desktop/mobile rendering, daily decision arithmetic, changing publications and late cancellation.
 - Full Python suite: 576 passed; Ruff passed. Coverage: game_center 96%, webapp 100%, combined 97%, above the configured 93% gate. One existing BoxScoreTraditionalV2 deprecation warning remains.
+- CI follow-up: the opponent HTTP suite still asserted the previous help text. Updated it to verify both teams fill legal slots, user focus ranks crowded slots, and the opponent ranks all nine categories. Both opponent HTTP cases and all six progressive-search HTTP cases pass locally; frontend lint, formatting and types pass. Forecast code is unchanged by this follow-up.

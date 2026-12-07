@@ -175,8 +175,12 @@ test("future opponent bench and starters agree; focus, refresh, rates and positi
   reconcile(crowded);
   expect(ledger(crowded)).toHaveLength(30);
   await page.getByRole("button", { name: "About the matchup forecast" }).click();
+  await expect(page.getByRole("tooltip")).toContainText("Both teams fill legal playing slots");
   await expect(page.getByRole("tooltip")).toContainText(
-    "Opponent future lineups use all nine categories",
+    "Your focus ranks your players when slots are crowded",
+  );
+  await expect(page.getByRole("tooltip")).toContainText(
+    "opponent lineups rank all nine categories",
   );
   save(`${info.project.name}-provider-normalized`, snap);
   save(`${info.project.name}-plans`, { bench, starters, changedFocus, identical, rates, crowded });
