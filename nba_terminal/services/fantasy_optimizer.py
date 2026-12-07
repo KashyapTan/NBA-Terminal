@@ -21,6 +21,7 @@ ASSUMPTIONS = [
     "Available current-season rates are primary, including small samples; missing fields use labeled prior fallback.",
     "Availability and transaction eligibility are assumed unless explicitly reported out or locked.",
     "Opponent future starts maximize legal playing capacity, ranked across all nine categories before user focus.",
+    "User future starts maximize legal playing capacity; selected categories rank players when slots are crowded.",
 ]
 LIMITATIONS = [
     "Model sensitivity estimates are not calibrated probabilities or guarantees; category correlations are ignored.",
@@ -156,8 +157,8 @@ def _fits_slot(player, slot):
 def _lineup(players, slots, ours, theirs, deviations, opponent=False, selected=None, decisions=None):
     """Rank marginal category value, then find a feasible matching by augmentation.
 
-    Opponents use all nine categories and maximum legal playing capacity. Their
-    observed bench assignment and our chosen focus are not future lineup policy.
+    Both teams use maximum legal playing capacity. User focus ranks crowded
+    slots; opponents use all nine categories, independent of user focus.
     The ranked matching is deterministic, not a global category optimum.
     """
     if opponent:
@@ -193,12 +194,10 @@ def _lineup(players, slots, ours, theirs, deviations, opponent=False, selected=N
         return False
 
     for player in sorted(players, key=priority):
-        # User focus may bench negative TO/shooting contributions; opponent fills legal capacity.
-        if opponent or priority(player)[0] <= 0:
-            fitted = match(player, set())
-            reason = "capacity_or_position" if not fitted else "focus_selected"
-        else:
-            reason = "intentional_focus_bench"
+        # A volume forecast assumes eligible players fill legal slots. Category
+        # ranking resolves contention; it must not silently assume strategic sits.
+        fitted = match(player, set())
+        reason = "capacity_or_position" if not fitted else "focus_selected"
         if decisions is not None:
             decisions[player["id"]] = reason
     return [{**player, "assigned_slot": slots[index]} for index, player in sorted(occupied.items())]
@@ -1424,7 +1423,7 @@ def iter_waiver_plans(payload, *, progressive=False, cancelled=lambda: False):
             acquisition_budget=context["budget"],
             layer_evaluations=layer_counts,
             layer_pruned=layer_limited,
-            lineup_policy="selected-five greedy matching; optional negative-value benching",
+            lineup_policy="maximum legal playing capacity; selected-five greedy matching for crowded slots",
             objective_saturation="bounded category edges; .005 net and .01 non-cushion gain materiality threshold",
             evaluations=evaluations,
             beam_evaluation_budget=search_limit,

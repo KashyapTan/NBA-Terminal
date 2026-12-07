@@ -31,7 +31,7 @@ function forecast(name = "Owned guard"): PlanForecast {
         assigned_slot: null,
         state: "bench",
         playing: true,
-        reason: "intentional_focus_bench",
+        reason: "capacity_or_position",
         rates: { pts: 100 },
       },
       {
@@ -67,7 +67,7 @@ it("renders source decisions without ranking high raw stats; current roster is d
   expect(screen.getByText("2/10 active")).toBeVisible();
   expect(screen.getByText("BOS · PG / G")).toBeVisible();
   expect(screen.getByText(/5.0\/12.0 FG/)).toBeVisible();
-  expect(screen.getByText(/avoids harm/)).toBeVisible();
+  expect(screen.getByText(/Bench · capacity or position fit/)).toBeVisible();
   fireEvent.click(screen.getByRole("checkbox", { name: "Preview after planned moves" }));
   expect(screen.getByText("Unowned preview")).toBeVisible();
   expect(screen.getByText(/After plan preview · hypothetical/)).toBeVisible();
